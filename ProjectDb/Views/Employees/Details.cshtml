@@ -1,0 +1,88 @@
+﻿@model ProjectDb.Models.Employee
+@{
+    ViewData["Title"] = "Информация о сотруднике";
+    var fullName = Model.FullName ?? (Model.LastName + " " + Model.FirstName);
+    var initials = string.Join("", fullName.Split(' ').Where(s => !string.IsNullOrWhiteSpace(s)).Take(2).Select(s => s[0])).ToUpper();
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-person-lines-fill me-2 fs-2 text-primary"></i>
+        <h2 class="fw-bold mb-0">Информация о сотруднике</h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3">
+                <!-- Profile -->
+                <div class="card-body text-center pt-4">
+                    <div class="avatar-circle bg-primary text-white mx-auto mb-3"
+                         style="width: 80px; height: 80px; line-height: 80px; font-size: 2rem; border-radius: 50%;">
+                        @initials
+                    </div>
+                    <h4 class="fw-bold mb-1">@fullName</h4>
+                    <p class="text-muted"><i class="bi bi-envelope me-1"></i>@Model.Email</p>
+                </div>
+
+                <hr class="my-0">
+
+                <!-- Details -->
+                <div class="card-body px-4">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 fw-semibold text-secondary">Фамилия</dt>
+                        <dd class="col-sm-8">@Model.LastName</dd>
+
+                        <dt class="col-sm-4 fw-semibold text-secondary">Имя</dt>
+                        <dd class="col-sm-8">@Model.FirstName</dd>
+
+                        <dt class="col-sm-4 fw-semibold text-secondary">Отчество</dt>
+                        <dd class="col-sm-8">@(Model.MiddleName ?? "—")</dd>
+
+                        <dt class="col-sm-4 fw-semibold text-secondary">Email</dt>
+                        <dd class="col-sm-8"><a href="mailto:@Model.Email">@Model.Email</a></dd>
+                    </dl>
+                </div>
+
+                <!-- Actions -->
+                <div class="card-footer bg-white d-flex justify-content-end gap-2 p-3">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-pencil me-1"></i> Редактировать
+                    </a>
+                    <!-- Modal window trigger button -->
+                    <button type="button" class="btn btn-danger rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="bi bi-trash me-1"></i> Удалить
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Назад
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal confirmation window for deletion -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel"><i class="bi bi-exclamation-triangle me-2"></i>Подтверждение удаления</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы действительно хотите удалить сотрудника <strong>@fullName</strong>?</p>
+                <p class="text-muted small mb-0">Это действие нельзя отменить.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Нет, оставить</button>
+                <!-- A form that sends a POST to DeleteConfirmed -->
+                <form asp-action="Delete" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-trash me-1"></i> Да, удалить
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

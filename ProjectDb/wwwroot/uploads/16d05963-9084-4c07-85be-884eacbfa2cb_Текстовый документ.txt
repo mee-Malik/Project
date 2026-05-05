@@ -1,0 +1,103 @@
+Sub ScanningOfSigmaValues_Click()
+        'The macro "ScanningOfSigmaValues_Click" starts by clicking on the button in the Sheet3
+        'User 's Guide:
+        'Single clicking to button "Automatic scanning of the
+        'SIGMA values with automatic composing of a conclusion and measuring the elapsed time"
+        'forces the program into carry out scanning sigma values from 1.00 to 2.00
+        'by step size equal 0.05 and prepare the report in Russian and English.
+        
+    Dim Time_1, Time_2, RunningTime, RunningTime1 As Date
+Cells(35, 6) = " "
+        'Clearing a content of the cell Sheet3!F35
+Time_1 = Now
+'Keep the time of the start/ Zasech vremya starta
+Cells(36, 6) = " "
+        'Clearing a content of the cell Sheet3!F36
+        Cells(48, 6) = " "
+        'Clearing a content of the cell Sheet3!F44
+    k = 1
+'k is an initial number of the list of SIGMA values
+    k_max = 21
+'k_max is maximum of number of the list of SIGMA values
+    
+    Do While (k <= k_max)
+        Cells(8, 5).Value = k
+'Cell(8,5) is a number of row in the ListBox with the SIGMA Values
+'Operator "Do While" helps to go through in List of SIGMA Values
+        k = k + 1
+    Loop
+    
+    k_Final = Cells(1, 15)
+'k_Final=Sheet3!Cells(1,15) is the number of row
+'in the list of SIGMA values corresponding to Speed of convergence
+
+    Cells(8, 5).Value = k_Final
+    IterationNumber = Cells(1, 12)
+'IterationNumber=Sheet3!Cells(1,12) is amount of Newton's iterations
+'in the cell=Sheet4!Cells(7,11)
+        
+'Below an algorithm need to automatic compose conclusion
+'in the Cells(50, 1) about speed of convergence with respect to SIGMA value
+        If (IterationNumber <= 3) Then
+'My program in Table 3.3 don't define speed of
+'convergence if IterationNumber <=3
+        SpeedOfConvergence = Cells(3, 16)
+        A_Constant = 0
+        Else
+          SIGMA_value = Cells(7, 5)
+          A_Constant = Cells(46, 4)
+          If (SIGMA_value = 1) Then
+            SpeedOfConvergence = Cells(1, 16)
+            Else
+            If (SIGMA_value = 2) Then
+            SpeedOfConvergence = Cells(3, 16)
+            A_Constant = 0
+               Else
+            SpeedOfConvergence = Cells(2, 16)
+        End If
+        End If
+        End If
+        
+        Cells(36, 6).Value = _
+        "Conclusion (the text of the conclusion is composed automatically): " & _
+        "                                                                   " & _
+        "     1) Convergence of the Even Search method depend on the position of the" & _
+        " point X0 with respect to the optimal point X *. " & _
+        "                                                 " & _
+        " For example, if the one on the right, then the method does not converge;" & _
+        "    if the one on the left, then the method converges and " & _
+        " the value of the parameter SIGMA = 1;                " & _
+        "                                                              " & _
+        "     2) It's means the Even Search method has " & _
+        SpeedOfConvergence & _
+        " because the sequence {abs(X*–Xk+1)/abs(X*–Xk)^sigma} converge" & _
+        "to Limit Value of Asymptotic Error Constant A = " & _
+        A_Constant & " only at SIGMA = " & SIGMA_value
+        
+        Cells(48, 6).Value = _
+        "Çàêëþ÷åíèå (ýòîò òåêñò Çàêëþ÷åíèÿ ñîñòàâëÿåòñÿ àâòîìàòè÷åñêè): " & _
+        "     1) Ñõîäèìîñòü Ìåòîäà Ðàâíîìåðíîãî Ïîèñêà çàâèñèò îò " & _
+        " ïîëîæåíèÿ òî÷êè X0 îòíîñèòåëüíî îïòèìàëüíîé òî÷êè X*. Íàïðèìåð, åñëè " & _
+        " òî÷êà ñïðàâà, òî ìåòîä íå ñõîäèòñÿ; åñëè òî÷êà ñëåâà, òî ìåòîä " & _
+        " ñõîäèòñÿ è çíà÷åíèå ïàðàìåòðà SIGMA =1;" & _
+        "                                                      " & _
+        "                                                      " & _
+        "     2) Ýòî çíà÷èò, ÷òî Ìåòîä ðàâíîìåðíîãî ïîèñêà èìååò " & _
+        SpeedOfConvergence & _
+        " ïîòîìó ÷òî ïîñëåäîâàåòëüíîñòü {abs(X*–Xk+1)/abs(X*–Xk)^sigma} ñõîäèòñÿ" & _
+        " ê ÏÐÅÄÅËÜÍÎÌÓ ÇÍÀ×ÅÍÈÞ ÏÎÑÒÎßÍÍÎÉ ÀÑÈÌÏÒÎÒÈ×ÅÑÊÎÉ ÎØÈÁÊÈ A = " & _
+        A_Constant & " òîëüêî ïðè SIGMA = " & SIGMA_value
+    Time_2 = Now
+    'Keep the time of the finish/ Zasech vremya finisha
+    RunningTime = (Time_2 - Time_1) * 100000
+    'Running or elapsed time of the program in seconds
+    'RunningTime1 = Format(RunningTime,)
+    'Msg = MsgBox("RunningTime =" & RunningTime & " sec")
+    'Millisecond is one hundredth-part of a second
+    Sheets("sheet3").Select
+    'Flipping the focus into the Sheet3
+    Cells(35, 6) = "Elapsed time is: " & RunningTime & " in seconds"
+
+End Sub
+
+ScanningOfSigmaValues_Click

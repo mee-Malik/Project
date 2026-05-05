@@ -1,0 +1,76 @@
+﻿@model ProjectDb.Models.Employee
+@{
+    ViewData["Title"] = "Редактирование сотрудника";
+    var fullName = Model.FullName ?? (Model.LastName + " " + Model.FirstName);
+    var initials = string.Join("", fullName.Split(' ').Where(s => !string.IsNullOrWhiteSpace(s)).Take(2).Select(s => s[0])).ToUpper();
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-pencil-square me-2 fs-2 text-primary"></i>
+        <h2 class="fw-bold mb-0">Редактирование сотрудника</h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body pt-4 text-center">
+                    <div class="avatar-circle bg-primary text-white mx-auto mb-3"
+                         style="width: 80px; height: 80px; line-height: 80px; font-size: 2rem; border-radius: 50%;">
+                        @initials
+                    </div>
+                    <h4 class="fw-bold mb-1">@fullName</h4>
+                    <p class="text-muted"><i class="bi bi-envelope me-1"></i>@Model.Email</p>
+                </div>
+                <hr class="my-0">
+                <div class="card-body p-4">
+                    <form asp-action="Edit">
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-semibold small text-secondary">Фамилия</label>
+                                <input asp-for="LastName" class="form-control rounded-3" placeholder="Иванов" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-semibold small text-secondary">Имя</label>
+                                <input asp-for="FirstName" class="form-control rounded-3" placeholder="Иван" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="MiddleName" class="form-label fw-semibold small text-secondary">Отчество</label>
+                                <input asp-for="MiddleName" class="form-control rounded-3" placeholder="Иванович (необязательно)" />
+                                <span asp-validation-for="MiddleName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-semibold small text-secondary">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white rounded-start-3"><i class="bi bi-envelope text-muted"></i></span>
+                                    <input asp-for="Email" class="form-control rounded-end-3" placeholder="email@example.com" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+                                <i class="bi bi-arrow-left me-1"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                <i class="bi bi-check-lg me-1"></i> Сохранить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

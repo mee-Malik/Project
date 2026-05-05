@@ -1,0 +1,310 @@
+﻿@model ProjectDb.Models.Project
+@{
+    ViewData["Title"] = "Редактирование проекта";
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-pencil-square me-2 fs-2 text-primary"></i>
+        <h2 class="fw-bold mb-0">Редактирование проекта</h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post" id="editForm">
+                        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label asp-for="Name" class="form-label fw-semibold small text-secondary">Название проекта</label>
+                                <input asp-for="Name" class="form-control rounded-3" />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="StartDate" class="form-label fw-semibold small text-secondary">Дата начала</label>
+                                <input asp-for="StartDate" class="form-control rounded-3" type="date" />
+                                <span asp-validation-for="StartDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="EndDate" class="form-label fw-semibold small text-secondary">Дата окончания</label>
+                                <input asp-for="EndDate" class="form-control rounded-3" type="date" />
+                                <span asp-validation-for="EndDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Priority" class="form-label fw-semibold small text-secondary">Приоритет</label>
+                                <input asp-for="Priority" class="form-control rounded-3" type="number" min="0" />
+                                <span asp-validation-for="Priority" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CustomerCompanyName" class="form-label fw-semibold small text-secondary">Заказчик</label>
+                                <input asp-for="CustomerCompanyName" class="form-control rounded-3" />
+                                <span asp-validation-for="CustomerCompanyName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ContractorCompanyName" class="form-label fw-semibold small text-secondary">Исполнитель</label>
+                                <input asp-for="ContractorCompanyName" class="form-control rounded-3" />
+                                <span asp-validation-for="ContractorCompanyName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="ManagerId" class="form-label fw-semibold small text-secondary">Руководитель</label>
+                                <select asp-for="ManagerId" class="form-select rounded-3" asp-items="ViewBag.Employees"></select>
+                                <span asp-validation-for="ManagerId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- ===== Performers ===== -->
+                        <hr class="my-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-people me-2"></i>Исполнители проекта</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small text-secondary">Текущие исполнители</label>
+                            <div id="currentExecutors" class="d-flex flex-wrap gap-2">
+                                @if (ViewBag.ProjectEmployees != null)
+                                {
+                                    foreach (var emp in ViewBag.ProjectEmployees as List<ProjectDb.Models.Employee>)
+                                    {
+                                        <span class="badge bg-success-subtle text-success-emphasis fs-6" id="executor-@emp.Id">
+                                            @emp.FullName
+                                            <form asp-action="RemoveEmployee" method="post" class="d-inline" onsubmit="return confirm('Удалить исполнителя @emp.FullName?');">
+                                                <input type="hidden" name="projectId" value="@Model.Id" />
+                                                <input type="hidden" name="employeeId" value="@emp.Id" />
+                                                <button type="submit" class="btn-close ms-1" style="font-size: 0.65rem;" aria-label="Удалить"></button>
+                                            </form>
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Нет исполнителей</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small text-secondary">Добавить исполнителя</label>
+                            <form asp-action="AddEmployee" method="post" class="input-group">
+                                <input type="hidden" name="projectId" value="@Model.Id" />
+                                <select name="employeeId" class="form-select rounded-3" asp-items="ViewBag.AllEmployees">
+                                    <option value="">— Выберите сотрудника —</option>
+                                </select>
+                                <button type="submit" class="btn btn-outline-primary rounded-3 ms-2">
+                                    <i class="bi bi-plus-lg"></i> Добавить
+                                </button>
+                            </form>
+                        </div>
+                        <!-- ===== Documents ===== -->
+                        <hr class="my-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-arrow-up me-2"></i>Документы проекта</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small text-secondary">Прикреплённые файлы</label>
+                            <div id="attachedFiles">
+                                @if (Model.Documents != null && Model.Documents.Any())
+                                {
+                                    foreach (var doc in Model.Documents)
+                                    {
+                                        <div class="d-flex align-items-center justify-content-between border rounded p-2 mb-1" id="doc-@doc.Id">
+                                            <span><i class="bi bi-file-earmark me-2 text-muted"></i>@doc.FileName</span>
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    onclick="deleteDocument(@doc.Id, '@doc.FileName')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="text-muted small">Документов пока нет</p>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small text-secondary">Добавить новый файл</label>
+                            <div id="dropZone" class="border border-2 border-dashed rounded-3 p-4 text-center bg-light"
+                                 style="transition: background-color 0.3s; cursor: pointer;">
+                                <i class="bi bi-cloud-upload fs-3 text-muted"></i>
+                                <p class="mt-1 mb-0 small">Перетащите файл сюда или <span class="text-primary text-decoration-underline">выберите</span></p>
+                                <input type="file" id="fileInput" style="display:none;" />
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+                                <i class="bi bi-arrow-left me-1"></i> Отмена
+                            </a>
+                            <button type="button" id="showConfirmBtn" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                <i class="bi bi-check-lg me-1"></i> Сохранить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal confirmation window -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-question-circle me-2"></i>Подтверждение изменений</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы действительно хотите сохранить следующие изменения?</p>
+                <div id="changesList" class="small border rounded-3 p-2 bg-light"></div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Нет</button>
+                <button type="button" id="confirmSubmitBtn" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-check-lg me-1"></i> Да, сохранить
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+        // ===== Value comparison function (returns an array of changes) =====
+            function getChanges() {
+                var changes = [];
+                try {
+                    // Title
+                    var nameOrig = '@Html.Raw(Model.Name?.Replace("'", "\\'") ?? "")';
+                    var nameNew = ($('#Name').val() || '').trim();
+                    if (nameNew !== nameOrig) changes.push('Название: "' + nameOrig + '" → "' + nameNew + '"');
+
+                    // Start date
+                    var startOrig = '@Model.StartDate.ToString("yyyy-MM-dd")';
+                    var startNew = $('#StartDate').val() || '';
+                    if (startNew !== startOrig) changes.push('Дата начала: ' + startOrig + ' → ' + startNew);
+
+                    // End date
+                    var endOrig = '@Model.EndDate.ToString("yyyy-MM-dd")';
+                    var endNew = $('#EndDate').val() || '';
+                    if (endNew !== endOrig) changes.push('Дата окончания: ' + endOrig + ' → ' + endNew);
+
+                    // Priority
+                    var priorOrig = '@Model.Priority';
+                    var priorNew = $('#Priority').val() || '';
+                    if (priorNew !== priorOrig) changes.push('Приоритет: ' + priorOrig + ' → ' + priorNew);
+
+                    // Customer
+                    var custOrig = '@Html.Raw(Model.CustomerCompanyName?.Replace("'", "\\'") ?? "")';
+                    var custNew = ($('#CustomerCompanyName').val() || '').trim();
+                    if (custNew !== custOrig) changes.push('Заказчик: ' + custOrig + ' → ' + custNew);
+
+                    // Contractor (contractor)
+                    var contOrig = '@Html.Raw(Model.ContractorCompanyName?.Replace("'", "\\'") ?? "")';
+                    var contNew = ($('#ContractorCompanyName').val() || '').trim();
+                    if (contNew !== contOrig) changes.push('Исполнитель: ' + contOrig + ' → ' + contNew);
+
+                    // Director
+                    var manIdOrig = '@Model.ManagerId';
+                    var manIdNew = $('#ManagerId').val() || '';
+                    if (manIdNew !== manIdOrig) {
+                        var manOrigName = '@Html.Raw((Model.Manager?.FullName ?? "—").Replace("'", "\\'"))';
+                        var manNewName = $('#ManagerId option:selected').text().trim() || '—';
+                        changes.push('Руководитель: ' + manOrigName + ' → ' + manNewName);
+                    }
+                } catch (e) {
+                    console.error('Ошибка при формировании списка изменений:', e);
+                }
+                return changes;
+            }
+
+           // ===== The "Save" button =====
+            $('#showConfirmBtn').on('click', function () {
+                var changes = getChanges();
+                if (!changes || changes.length === 0) {
+                   // If there are no changes, we will send the form immediately
+                    $('#editForm').submit();
+                    return;
+                }
+
+                var html = '<ul class="mb-0">';
+                changes.forEach(function (ch) {
+                    html += '<li class="mb-1">' + ch + '</li>';
+                });
+                html += '</ul>';
+                $('#changesList').html(html);
+                $('#confirmModal').modal('show');
+            });
+
+            // ===== Confirmation in the modal window =====
+            $('#confirmSubmitBtn').on('click', function () {
+                $('#editForm').submit();
+            });
+
+            // ===== Drag & drop for documents =====
+            var dropZone = document.getElementById('dropZone');
+            var fileInput = document.getElementById('fileInput');
+
+            dropZone.addEventListener('click', function () { fileInput.click(); });
+            fileInput.addEventListener('change', function () { handleFiles(fileInput.files); });
+
+            ['dragover', 'dragenter'].forEach(function (ev) {
+                dropZone.addEventListener(ev, function (e) {
+                    e.preventDefault();
+                    dropZone.classList.add('border-primary', 'bg-primary-subtle');
+                });
+            });
+            ['dragleave', 'drop'].forEach(function (ev) {
+                dropZone.addEventListener(ev, function (e) {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-primary', 'bg-primary-subtle');
+                });
+            });
+
+            dropZone.addEventListener('drop', function (e) {
+                e.preventDefault();
+                handleFiles(e.dataTransfer.files);
+            });
+
+            function handleFiles(files) {
+                for (var i = 0; i < files.length; i++) {
+                    var formData = new FormData();
+                    formData.append('file', files[i]);
+                    formData.append('projectId', @Model.Id);
+                    $.ajax({
+                        url: '@Url.Action("UploadDocumentForProject", "Projects")',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (data) {
+                            $('#attachedFiles').append(
+                                '<div class="d-flex align-items-center justify-content-between border rounded p-2 mb-1" id="doc-' + data.id + '">' +
+                                '   <span><i class="bi bi-file-earmark me-2 text-muted"></i>' + data.fileName + '</span>' +
+                                '   <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteDocument(' + data.id + ', \'' + data.fileName + '\')">' +
+                                '       <i class="bi bi-trash"></i>' +
+                                '   </button>' +
+                                '</div>'
+                            );
+                        },
+                        error: function () {
+                            alert('Ошибка загрузки файла ' + files[i].name);
+                        }
+                    });
+                }
+            }
+
+            window.deleteDocument = function (docId, fileName) {
+                if (!confirm('Удалить файл ' + fileName + '?')) return;
+                $.post('@Url.Action("DeleteDocumentFromProject", "Projects")', { projectId: @Model.Id, documentId: docId }, function () {
+                    $('#doc-' + docId).remove();
+                }).fail(function () {
+                    alert('Ошибка удаления файла');
+                });
+            };
+        });
+    </script>
+}

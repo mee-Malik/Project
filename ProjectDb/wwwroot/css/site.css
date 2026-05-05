@@ -1,0 +1,40 @@
+/* Плавное выделение активного пункта меню */
+.navbar .nav-link.active {
+    font-weight: 600;
+    color: #0d6efd !important;
+    border-bottom: 2px solid #0d6efd;
+}
+
+/* Карточки с hover-эффектом */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+    }
+
+/* Кнопки-призраки с иконками */
+.btn i {
+    margin-right: 0.3rem;
+}
+
+
+.hover-shadow-sm:hover {
+    background-color: #f8f9fa;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+    border-bottom-width: 1px;
+}
+
+.badge.bg-primary-subtle {
+    background-color: #e7f1ff !important;
+}

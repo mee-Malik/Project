@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="px-4 py-5 my-5 text-center">
+    <i class="bi bi-building" style="font-size: 4rem; color: #0d6efd;"></i>
+    <h1 class="display-5 fw-bold text-body-emphasis">Добро пожаловать в ProjectDb</h1>
+    <div class="col-lg-6 mx-auto">
+        <p class="lead mb-4">
+            Управляйте проектами, сотрудниками и документами в одном месте.
+            Создавайте новые проекты с помощью удобного пошагового визарда.
+        </p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a asp-controller="Wizard" asp-action="Create" class="btn btn-primary btn-lg px-4 gap-3">
+                <i class="bi bi-magic"></i> Создать новый проект
+            </a>
+            <a asp-controller="Projects" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                <i class="bi bi-kanban"></i> Все проекты
+            </a>
+            <a asp-controller="Employees" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                <i class="bi bi-people"></i> Сотрудники
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container px-4 py-5">
+    <div class="row g-4 py-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm text-center p-4">
+                <div class="card-body">
+                    <i class="bi bi-people-fill text-primary" style="font-size: 2.5rem;"></i>
+                    <h5 class="card-title mt-3">Сотрудники</h5>
+                    <p class="card-text">Добавляйте, редактируйте и удаляйте сотрудников. Удобный поиск и управление.</p>
+                    <a asp-controller="Employees" asp-action="Index" class="stretched-link">Перейти →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm text-center p-4">
+                <div class="card-body">
+                    <i class="bi bi-kanban-fill text-success" style="font-size: 2.5rem;"></i>
+                    <h5 class="card-title mt-3">Проекты</h5>
+                    <p class="card-text">Просмотр, фильтрация и управление проектами. Назначайте исполнителей и руководителей.</p>
+                    <a asp-controller="Projects" asp-action="Index" class="stretched-link">Перейти →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm text-center p-4">
+                <div class="card-body">
+                    <i class="bi bi-file-earmark-arrow-up-fill text-warning" style="font-size: 2.5rem;"></i>
+                    <h5 class="card-title mt-3">Визард создания</h5>
+                    <p class="card-text">Пошаговое создание проекта с выбором команды и загрузкой документов.</p>
+                    <a asp-controller="Wizard" asp-action="Create" class="stretched-link">Начать →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

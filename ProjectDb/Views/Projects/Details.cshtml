@@ -1,0 +1,120 @@
+﻿@model ProjectDb.Models.Project
+@{
+    ViewData["Title"] = "Информация о проекте";
+    var managerName = Model.Manager?.FullName ?? "—";
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-folder2-open me-2 fs-2 text-primary"></i>
+        <h2 class="fw-bold mb-0">Информация о проекте</h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3">
+                <!-- Project title -->
+                <div class="card-body pt-4">
+                    <h4 class="fw-bold mb-2">@Model.Name</h4>
+                    <span class="badge @GetPriorityClass(Model.Priority) me-2">Приоритет: @Model.Priority</span>
+                    <span class="text-muted small"><i class="bi bi-calendar me-1"></i>@Model.StartDate.ToString("dd.MM.yyyy") – @Model.EndDate.ToString("dd.MM.yyyy")</span>
+                </div>
+
+                <hr class="my-0">
+
+                <!-- Details -->
+                <div class="card-body px-4">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 fw-semibold text-secondary">Заказчик</dt>
+                        <dd class="col-sm-8">@Model.CustomerCompanyName</dd>
+
+                        <dt class="col-sm-4 fw-semibold text-secondary">Исполнитель</dt>
+                        <dd class="col-sm-8">@Model.ContractorCompanyName</dd>
+
+                        <dt class="col-sm-4 fw-semibold text-secondary">Руководитель</dt>
+                        <dd class="col-sm-8">@managerName</dd>
+
+                        <dt class="col-sm-4 fw-semibold text-secondary">Исполнителей в проекте</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.ProjectEmployees != null && Model.ProjectEmployees.Any())
+                            {
+                                <ul class="list-unstyled mb-0">
+                                    @foreach (var pe in Model.ProjectEmployees)
+                                    {
+                                        <li>@pe.Employee.FullName</li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <span class="text-muted">не назначены</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4 fw-semibold text-secondary">Документов</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Documents != null && Model.Documents.Any())
+                            {
+                                <span class="badge bg-secondary">@Model.Documents.Count файл(а)</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">нет</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+
+                <!-- Actions -->
+                <div class="card-footer bg-white d-flex justify-content-end gap-2 p-3">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-pencil me-1"></i> Редактировать
+                    </a>
+                    <!-- Trigger button of the modal deletion window -->
+                    <button type="button" class="btn btn-danger rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="bi bi-trash me-1"></i> Удалить
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Назад
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal deletion window -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel"><i class="bi bi-exclamation-triangle me-2"></i>Подтверждение удаления</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы действительно хотите удалить проект <strong>@Model.Name</strong>?</p>
+                <p class="text-muted small mb-0">Это действие нельзя отменить. Все документы и исполнители будут также удалены.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Нет, оставить</button>
+                <form asp-action="Delete" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-trash me-1"></i> Да, удалить
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetPriorityClass(int priority)
+    {
+        return priority switch
+        {
+            >= 3 => "bg-danger",
+            >= 2 => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+}

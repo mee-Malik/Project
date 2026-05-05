@@ -1,0 +1,36 @@
+
+Sub Run_ESM_Click()
+    'The macro "Run ESM_Click" starts by clicking
+    'on the button "Run Even Search method" on the Sheet4
+    'User 's Guide:
+    '1) Set "Initialize the Program";
+    '2) Set "Program start";
+    '3) Single clicking to button "Run Even Search Method"
+    'forces the program into carry out 100 iterations.
+    Dim Time_1, Time_2, RunningTime, RunningTime1 As Date
+    'Sheets("sheet4").Select
+    'Flipping the focus into the Sheet4
+    'Cells(4, 8).Value = 1
+    'Setting the value "1" in the Cells(4,8) or Sheet4!H5 means "Initialize the Programe"
+    Cells(4, 8).Value = 2
+    'Setting the value "2" in the Cells(4,8) or Sheet4!H5 means "Program start"
+    Time_1 = Now
+    'Keep the time of the start/ Zasekaem vremya starta
+    Time_2 = Now
+    'Keep the time of the finish/ Zasekaem vremya finisha
+    RunningTime = (Time_2 - Time_1) * 100000
+    'Running or elapsed time of the program in seconds
+    'RunningTime1 = Format(RunningTime,)
+    'Msg = MsgBox("RunningTime =" & RunningTime & " sec")
+    'Millisecond is one hundredth-part of a second
+    'Sheets("sheet4").Select
+    'Flipping the focus into the Sheet4
+    Cells(8, 6) = "Elapsed time is: " & RunningTime & " in seconds"
+    'It's the cell Sheet4!F8
+End Sub
+
+
+
+Run_ESM_Click
+
+

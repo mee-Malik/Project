@@ -1,0 +1,563 @@
+@model ProjectDb.Models.ProjectCreateViewModel
+@{
+    ViewData["Title"] = "Новый проект";
+}
+
+<partial name="_ValidationScriptsPartial" />
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-magic me-2" style="font-size: 2rem; color: #0d6efd;"></i>
+        <h2 class="fw-bold mb-0">Создание проекта <small class="text-muted fs-6">пошаговый визард</small></h2>
+    </div>
+
+    <form asp-action="Create" method="post" id="wizardForm" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <!-- Индикатор шагов -->
+        <div class="steps-indicator d-flex justify-content-between mb-4" id="stepsIndicator">
+            <div class="step-item active" data-step="1"><i class="bi bi-1-circle-fill"></i> Основное</div>
+            <div class="step-item" data-step="2"><i class="bi bi-2-circle"></i> Компании</div>
+            <div class="step-item" data-step="3"><i class="bi bi-3-circle"></i> Руководитель</div>
+            <div class="step-item" data-step="4"><i class="bi bi-4-circle"></i> Исполнители</div>
+            <div class="step-item" data-step="5"><i class="bi bi-5-circle"></i> Документы</div>
+        </div>
+
+        <!-- Карточка с шагами -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <!-- Шаг 1: Основная информация -->
+                <div class="wizard-step" id="step-1">
+                    <h5 class="card-title mb-3"><i class="bi bi-info-circle me-1"></i> Шаг 1. Основная информация</h5>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="Name">Название проекта</label>
+                        <input asp-for="Name" class="form-control form-control-lg" placeholder="Введите название проекта" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="StartDate">Дата начала</label>
+                            <input asp-for="StartDate" class="form-control" type="date" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="EndDate">Дата окончания</label>
+                            <input asp-for="EndDate" class="form-control" type="date" />
+                            <span asp-validation-for="EndDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="Priority">Приоритет</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-flag"></i></span>
+                                <input asp-for="Priority" class="form-control" type="number" min="0" placeholder="0" />
+                            </div>
+                            <span asp-validation-for="Priority" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Шаг 2: Компании -->
+                <div class="wizard-step" id="step-2" style="display:none;">
+                    <h5 class="card-title mb-3"><i class="bi bi-building me-1"></i> Шаг 2. Компании</h5>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="CustomerCompanyName">Компания-заказчик</label>
+                        <input asp-for="CustomerCompanyName" class="form-control form-control-lg" placeholder="Название компании-заказчика" />
+                        <span asp-validation-for="CustomerCompanyName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="ContractorCompanyName">Компания-исполнитель</label>
+                        <input asp-for="ContractorCompanyName" class="form-control form-control-lg" placeholder="Название компании-исполнителя" />
+                        <span asp-validation-for="ContractorCompanyName" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Шаг 3: Руководитель -->
+                <div class="wizard-step" id="step-3" style="display:none;">
+                    <h5 class="card-title mb-3"><i class="bi bi-person-badge me-1"></i> Шаг 3. Руководитель проекта</h5>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Поиск руководителя</label>
+                        <div class="search-wrap position-relative">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text"
+                                       id="managerSearch"
+                                       class="form-control form-control-lg"
+                                       placeholder="Введите фамилию или имя..."
+                                       autocomplete="off" />
+                            </div>
+                            <div id="managerDropdown" class="sd-dropdown" style="display:none;"></div>
+                        </div>
+                        <input type="hidden" asp-for="ManagerId" id="managerId" />
+                        <div id="managerSelected" class="sd-selected-box mt-2 d-none">
+                            <div class="sd-avatar sd-avatar-blue" id="managerAvatar"></div>
+                            <span class="sd-selected-name" id="managerName"></span>
+                            <button type="button" class="btn-close ms-auto" id="clearManager" title="Очистить"></button>
+                        </div>
+                        <span asp-validation-for="ManagerId" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Шаг 4: Исполнители -->
+                <div class="wizard-step" id="step-4" style="display:none;">
+                    <h5 class="card-title mb-3"><i class="bi bi-people me-1"></i> Шаг 4. Исполнители проекта</h5>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Поиск и добавление исполнителей</label>
+                        <div class="search-wrap position-relative">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text"
+                                       id="executorSearch"
+                                       class="form-control"
+                                       placeholder="Введите фамилию или имя..."
+                                       autocomplete="off" />
+                            </div>
+                            <div id="executorDropdown" class="sd-dropdown" style="display:none;"></div>
+                        </div>
+                    </div>
+                    <div id="selectedExecutors" class="d-flex flex-wrap gap-2 mt-2"></div>
+                    <input type="hidden" asp-for="ExecutorIds" id="executorIds" />
+                </div>
+
+                <!-- Шаг 5: Документы -->
+                <div class="wizard-step" id="step-5" style="display:none;">
+                    <h5 class="card-title mb-3"><i class="bi bi-file-earmark-arrow-up me-1"></i> Шаг 5. Документы проекта</h5>
+                    <div id="dropZone" class="border border-2 border-dashed rounded-3 p-5 text-center bg-light"
+                         style="transition: background-color 0.3s; cursor: pointer;">
+                        <i class="bi bi-cloud-upload display-3 text-muted"></i>
+                        <p class="mt-2 mb-0">Перетащите файлы сюда или <span class="text-primary text-decoration-underline">выберите на компьютере</span></p>
+                        <input type="file" id="fileInput" multiple style="display:none;" />
+                    </div>
+                    <div id="uploadedFiles" class="mt-3"></div>
+                    <input type="hidden" asp-for="DocumentIds" id="documentIds" />
+                </div>
+
+            </div>
+
+            <!-- Кнопки управления -->
+            <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center">
+                <button type="button" id="prevBtn" class="btn btn-outline-secondary" onclick="prevStep()">
+                    <i class="bi bi-arrow-left"></i> Назад
+                </button>
+                <span class="text-muted" id="stepCounter">Шаг 1 из 5</span>
+                <button type="button" id="nextBtn" class="btn btn-primary" onclick="nextStep()">
+                    Далее <i class="bi bi-arrow-right"></i>
+                </button>
+                <button type="submit" id="submitBtn" class="btn btn-success btn-lg" style="display:none;">
+                    <i class="bi bi-check-lg"></i> Создать проект
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // ===== Навигация по шагам =====
+        var currentStep = 1;
+        const totalSteps = 5;
+
+        function showStep(step) {
+            $('.wizard-step').hide();
+            $('#step-' + step).show();
+
+            $('.step-item').each(function () {
+                var s = parseInt($(this).data('step'));
+                $(this).toggleClass('active', s <= step);
+                var icon = s < step ? 'bi-check-circle-fill' :
+                           s === step ? 'bi-' + s + '-circle-fill' :
+                           'bi-' + s + '-circle';
+                $(this).find('i').attr('class', 'bi ' + icon);
+            });
+
+            if (step === 1) $('#prevBtn').hide(); else $('#prevBtn').show();
+            if (step === totalSteps) {
+                $('#nextBtn').hide();
+                $('#submitBtn').show();
+            } else {
+                $('#nextBtn').show();
+                $('#submitBtn').hide();
+            }
+            $('#stepCounter').text('Шаг ' + step + ' из ' + totalSteps);
+            currentStep = step;
+        }
+
+        window.nextStep = function () { if (currentStep < totalSteps) showStep(currentStep + 1); }
+        window.prevStep = function () { if (currentStep > 1) showStep(currentStep - 1); }
+
+        // ===== Утилиты поиска =====
+        function getInitials(fullName) {
+            return fullName.split(' ').slice(0, 2).map(function (w) { return w[0] || ''; }).join('').toUpperCase();
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function highlightMatch(str, term) {
+            if (!term) return escapeHtml(str);
+            var safe = escapeHtml(str);
+            var safeTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return safe.replace(new RegExp('(' + safeTerm + ')', 'gi'), '<mark class="sd-highlight">$1</mark>');
+        }
+
+        // ===== Универсальный поисковый дропдаун =====
+        function setupSearchDropdown(options) {
+            // options: { searchId, dropdownId, avatarClass, onSelect }
+            var $input    = $('#' + options.searchId);
+            var $dropdown = $('#' + options.dropdownId);
+            var timeout;
+
+            function loadData(term) {
+                clearTimeout(timeout);
+                timeout = setTimeout(function () {
+                    $.getJSON('@Url.Action("SearchEmployees", "Wizard")', { term: term })
+                        .done(function (data) { renderDropdown(data, term); })
+                        .fail(function () { $dropdown.hide(); });
+                }, 180);
+            }
+
+            function renderDropdown(data, term) {
+                if (!data || data.length === 0) {
+                    $dropdown.html('<div class="sd-no-results">Ничего не найдено</div>').show();
+                    return;
+                }
+                var html = '';
+                data.forEach(function (emp) {
+                    html += '<div class="sd-item" data-id="' + emp.id + '" data-name="' + escapeHtml(emp.fullName) + '">' +
+                            '  <div class="sd-avatar ' + options.avatarClass + '">' + getInitials(emp.fullName) + '</div>' +
+                            '  <div class="sd-item-info">' +
+                            '    <div class="sd-item-name">' + highlightMatch(emp.fullName, term) + '</div>' +
+                            '    <div class="sd-item-email">' + escapeHtml(emp.email) + '</div>' +
+                            '  </div>' +
+                            '</div>';
+                });
+                $dropdown.html(html).show();
+
+                $dropdown.find('.sd-item').on('mouseenter', function () {
+                    $dropdown.find('.sd-item').removeClass('sd-item-focused');
+                    $(this).addClass('sd-item-focused');
+                }).on('mouseleave', function () {
+                    $(this).removeClass('sd-item-focused');
+                }).on('click', function (e) {
+                    e.preventDefault();
+                    options.onSelect(+$(this).data('id'), $(this).data('name'));
+                    $input.val('');
+                    $dropdown.hide();
+                });
+            }
+
+            // Поддержка клавиатуры: стрелки + Enter
+            $input.on('keydown', function (e) {
+                var $items = $dropdown.find('.sd-item');
+                var $focused = $dropdown.find('.sd-item-focused');
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (!$focused.length) {
+                        $items.first().addClass('sd-item-focused');
+                    } else {
+                        var $next = $focused.next('.sd-item');
+                        $focused.removeClass('sd-item-focused');
+                        ($next.length ? $next : $items.first()).addClass('sd-item-focused');
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (!$focused.length) {
+                        $items.last().addClass('sd-item-focused');
+                    } else {
+                        var $prev = $focused.prev('.sd-item');
+                        $focused.removeClass('sd-item-focused');
+                        ($prev.length ? $prev : $items.last()).addClass('sd-item-focused');
+                    }
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if ($focused.length) {
+                        options.onSelect(+$focused.data('id'), $focused.data('name'));
+                        $input.val('');
+                        $dropdown.hide();
+                    }
+                } else if (e.key === 'Escape') {
+                    $dropdown.hide();
+                }
+            });
+
+            $input.on('focus', function () { loadData($(this).val()); });
+            $input.on('input', function () { loadData($(this).val()); });
+
+            // Закрыть при клике вне
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest('#' + options.searchId).length &&
+                    !$(e.target).closest('#' + options.dropdownId).length) {
+                    $dropdown.hide();
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            showStep(1);
+
+            // ===== Руководитель =====
+            setupSearchDropdown({
+                searchId:    'managerSearch',
+                dropdownId:  'managerDropdown',
+                avatarClass: 'sd-avatar-blue',
+                onSelect: function (id, name) {
+                    $('#managerId').val(id);
+                    $('#managerAvatar').text(getInitials(name));
+                    $('#managerName').text(name);
+                    $('#managerSelected').removeClass('d-none');
+                }
+            });
+
+            $('#clearManager').on('click', function () {
+                $('#managerId').val('');
+                $('#managerSelected').addClass('d-none');
+            });
+
+            // ===== Исполнители =====
+            setupSearchDropdown({
+                searchId:    'executorSearch',
+                dropdownId:  'executorDropdown',
+                avatarClass: 'sd-avatar-green',
+                onSelect: function (id, name) {
+                    addExecutor(id, name);
+                }
+            });
+
+            function addExecutor(id, name) {
+                if ($('#executor-' + id).length) return;
+                var badge = '<span class="sd-badge" id="executor-' + id + '">' +
+                            '<span class="sd-badge-avatar">' + getInitials(name) + '</span>' +
+                            escapeHtml(name) +
+                            '<button type="button" class="sd-badge-remove" onclick="removeExecutor(' + id + ')" title="Удалить">&times;</button>' +
+                            '</span>';
+                $('#selectedExecutors').append(badge);
+                updateExecutorIds();
+            }
+
+            window.removeExecutor = function (id) {
+                $('#executor-' + id).remove();
+                updateExecutorIds();
+            };
+
+            function updateExecutorIds() {
+                var ids = [];
+                $('#selectedExecutors .sd-badge').each(function () {
+                    ids.push(this.id.replace('executor-', ''));
+                });
+                $('#executorIds').val(ids.join(','));
+            }
+
+            // ===== Drag & Drop загрузка файлов =====
+            var dropZone = document.getElementById('dropZone');
+            var fileInput = document.getElementById('fileInput');
+
+            dropZone.addEventListener('click', function () { fileInput.click(); });
+            fileInput.addEventListener('change', function () { handleFiles(this.files); });
+
+            ['dragover', 'dragenter'].forEach(function (ev) {
+                dropZone.addEventListener(ev, function (e) {
+                    e.preventDefault();
+                    dropZone.classList.add('border-primary', 'bg-primary-subtle');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(function (ev) {
+                dropZone.addEventListener(ev, function (e) {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-primary', 'bg-primary-subtle');
+                });
+            });
+
+            dropZone.addEventListener('drop', function (e) {
+                e.preventDefault();
+                handleFiles(e.dataTransfer.files);
+            });
+
+            function handleFiles(files) {
+                for (var i = 0; i < files.length; i++) { uploadFile(files[i]); }
+            }
+
+            function uploadFile(file) {
+                var formData = new FormData();
+                formData.append('file', file);
+                $.ajax({
+                    url: '@Url.Action("UploadDocument", "Wizard")',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (data) { addUploadedFile(data.id, data.fileName); },
+                    error: function () { alert('Ошибка загрузки файла ' + file.name); }
+                });
+            }
+
+            function addUploadedFile(id, fileName) {
+                var html = '<div class="d-flex align-items-center justify-content-between border rounded p-2 mb-1" id="doc-' + id + '">' +
+                           '<span><i class="bi bi-file-earmark me-2 text-muted"></i>' + escapeHtml(fileName) + '</span>' +
+                           '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeDocument(' + id + ')"><i class="bi bi-trash"></i></button>' +
+                           '</div>';
+                $('#uploadedFiles').append(html);
+                updateDocumentIds();
+            }
+
+            window.removeDocument = function (id) {
+                $('#doc-' + id).remove();
+                updateDocumentIds();
+                $.post('@Url.Action("DeleteDocument", "Wizard")', { id: id });
+            };
+
+            function updateDocumentIds() {
+                var ids = [];
+                $('#uploadedFiles div[id^="doc-"]').each(function () {
+                    ids.push($(this).attr('id').replace('doc-', ''));
+                });
+                $('#documentIds').val(ids.join(','));
+            }
+        });
+    </script>
+}
+
+<style>
+    /* ===== Шаги ===== */
+    .steps-indicator .step-item {
+        flex: 1;
+        text-align: center;
+        font-size: 0.9rem;
+        color: #6c757d;
+        border-bottom: 3px solid #dee2e6;
+        padding-bottom: 0.5rem;
+        cursor: default;
+        transition: color 0.2s, border-color 0.2s;
+    }
+    .steps-indicator .step-item.active {
+        color: #0d6efd;
+        border-color: #0d6efd;
+        font-weight: 600;
+    }
+    .steps-indicator .step-item i {
+        margin-right: 0.3rem;
+        font-size: 1.1rem;
+    }
+    .border-dashed { border-style: dashed !important; }
+
+    /* ===== Общий дропдаун ===== */
+    .sd-dropdown {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.10);
+        max-height: 280px;
+        overflow-y: auto;
+        padding: 4px 0;
+    }
+
+    .sd-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 14px;
+        cursor: pointer;
+        transition: background 0.12s;
+    }
+    .sd-item:hover,
+    .sd-item.sd-item-focused {
+        background: #f0f4ff;
+    }
+
+    .sd-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+    .sd-avatar-blue  { background: #dbeafe; color: #1e40af; }
+    .sd-avatar-green { background: #dcfce7; color: #166534; }
+
+    .sd-item-info { display: flex; flex-direction: column; min-width: 0; }
+    .sd-item-name  { font-size: 13px; font-weight: 500; color: #212529; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sd-item-email { font-size: 11px; color: #6c757d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .sd-no-results {
+        padding: 12px 16px;
+        font-size: 13px;
+        color: #6c757d;
+        text-align: center;
+    }
+
+    /* Подсветка совпадений */
+    .sd-highlight {
+        background: #fef9c3;
+        border-radius: 2px;
+        padding: 0 1px;
+    }
+
+    /* ===== Выбранный руководитель ===== */
+    .sd-selected-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+    }
+    .sd-selected-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: #1e40af;
+        flex: 1;
+    }
+
+    /* ===== Бейджи исполнителей ===== */
+    .sd-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px 5px 6px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 20px;
+        font-size: 13px;
+        color: #166534;
+        font-weight: 500;
+    }
+    .sd-badge-avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #bbf7d0;
+        color: #166534;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .sd-badge-remove {
+        border: none;
+        background: none;
+        cursor: pointer;
+        color: #4ade80;
+        font-size: 16px;
+        line-height: 1;
+        padding: 0;
+        margin-left: 2px;
+        transition: color 0.15s;
+    }
+    .sd-badge-remove:hover { color: #166534; }
+</style>
